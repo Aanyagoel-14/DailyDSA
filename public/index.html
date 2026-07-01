@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DSA Sprint → BNY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#13151B; --panel:#1A1D25; --panel2:#21252F; --panel3:#272C38;
+    --line:#2A303D; --line2:#363D4D;
+    --txt:#ECEAF2; --muted:#9AA1B2; --faint:#6B7283;
+    --gold:#F4B860; --gold-soft:rgba(244,184,96,.14); --gold-line:rgba(244,184,96,.45);
+    --done:#3FD3A6; --done-soft:rgba(63,211,166,.13);
+    --learn:#5BA8FF; --learn-soft:rgba(91,168,255,.13);
+    --shaky:#F2768B; --shaky-soft:rgba(242,118,139,.13);
+    --revday:#C792EA;
+    --r:14px;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --disp:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 82% -8%, rgba(244,184,96,.07), transparent 60%),
+      radial-gradient(900px 480px at 6% 4%, rgba(91,168,255,.05), transparent 55%),
+      var(--bg);
+    color:var(--txt); font-family:var(--body); font-size:15px; line-height:1.5;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 18px 90px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    backdrop-filter:saturate(140%) blur(10px);
+    background:linear-gradient(180deg, rgba(19,21,27,.92), rgba(19,21,27,.78));
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{max-width:1080px; margin:0 auto; padding:11px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .brand{display:flex; align-items:baseline; gap:9px; margin-right:auto}
+  .brand b{font-family:var(--disp); font-weight:700; font-size:18px; letter-spacing:-.01em}
+  .brand .arw{color:var(--gold)}
+  .brand small{color:var(--faint); font-size:12px; font-family:var(--mono)}
+  .countdown{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:13px; color:var(--muted)}
+  .countdown .num{font-family:var(--disp); font-weight:700; font-size:21px; color:var(--gold); line-height:1}
+  .saveind{font-family:var(--mono); font-size:11px; color:var(--faint); transition:color .3s, opacity .3s; opacity:.55}
+  .saveind.on{color:var(--done); opacity:1}
+  .tb-actions{display:flex; gap:7px}
+  .btn{
+    font-family:var(--body); font-size:12.5px; font-weight:500; color:var(--muted);
+    background:var(--panel2); border:1px solid var(--line); border-radius:9px;
+    padding:6px 10px; cursor:pointer; transition:.15s; white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--line2); color:var(--txt); background:var(--panel3)}
+  .btn.gold{color:#1a1206; background:var(--gold); border-color:var(--gold)}
+  .btn.gold:hover{filter:brightness(1.06)}
+  .btn.danger:hover{color:var(--shaky); border-color:rgba(242,118,139,.4)}
+
+  /* ---------- dashboard ---------- */
+  .dash{margin-top:20px; display:grid; grid-template-columns:1fr; gap:16px}
+  @media(min-width:840px){ .dash{grid-template-columns:minmax(0,1fr) 320px} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--r)}
+  .grid-card{padding:16px 16px 18px}
+  .grid-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; gap:10px; flex-wrap:wrap}
+  .grid-head h2{font-family:var(--disp); font-weight:600; font-size:15px; margin:0; letter-spacing:.01em}
+  .legend{display:flex; gap:13px; font-size:11px; color:var(--faint); flex-wrap:wrap}
+  .legend i{width:9px; height:9px; border-radius:3px; display:inline-block; margin-right:4px; vertical-align:-1px}
+
+  .weekrow{display:grid; grid-template-columns:34px repeat(7,1fr); gap:6px; align-items:center; margin-bottom:6px}
+  .wk-lab{font-family:var(--mono); font-size:10px; color:var(--faint); text-align:right; padding-right:2px}
+  .cell{
+    position:relative; aspect-ratio:1/1; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel2); cursor:pointer; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:12px; color:var(--muted); transition:.16s; overflow:hidden;
+  }
+  .cell:hover{border-color:var(--line2); transform:translateY(-1px)}
+  .cell .top{position:absolute; top:0; left:0; right:0; height:3px; background:transparent}
+  .cell.study .top{background:rgba(244,184,96,.30)}
+  .cell.buffer{border-style:dashed; color:var(--faint)}
+  .cell.revision .top{background:var(--revday)}
+  .cell.mock .top, .cell.bny .top{background:var(--learn)}
+  .cell.done{background:var(--done-soft); border-color:rgba(63,211,166,.4); color:var(--done)}
+  .cell.done::after{content:"✓"; position:absolute; font-size:10px; right:4px; bottom:2px; color:var(--done); opacity:.8}
+  .cell.today{box-shadow:0 0 0 2px var(--gold); border-color:var(--gold)}
+  .cell.today::before{content:""; position:absolute; inset:0; border-radius:8px; box-shadow:0 0 14px rgba(244,184,96,.45); pointer-events:none}
+
+  .stats{padding:16px; display:flex; flex-direction:column; gap:12px}
+  .ring-wrap{display:flex; align-items:center; gap:15px}
+  .ring{width:78px; height:78px; border-radius:50%; flex:none; display:grid; place-items:center;
+    background:conic-gradient(var(--gold) calc(var(--p)*1%), var(--panel3) 0);}
+  .ring .inner{width:60px; height:60px; border-radius:50%; background:var(--panel); display:grid; place-items:center; text-align:center}
+  .ring .inner b{font-family:var(--disp); font-size:19px; color:var(--gold); line-height:1}
+  .ring .inner span{font-size:10px; color:var(--faint); display:block; margin-top:2px}
+  .ring-side{display:flex; flex-direction:column; gap:2px}
+  .ring-side .big{font-family:var(--disp); font-size:15px}
+  .ring-side .sub{font-size:12px; color:var(--muted)}
+  .statgrid{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  .stat{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 11px}
+  .stat b{font-family:var(--disp); font-size:18px; display:block; line-height:1.1}
+  .stat span{font-size:11px; color:var(--faint)}
+  .stat.done b{color:var(--done)} .stat.learn b{color:var(--learn)} .stat.gold b{color:var(--gold)}
+  .bnydate{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); border-top:1px dashed var(--line); padding-top:11px}
+  .bnydate input{background:var(--panel2); border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:5px 7px; font-family:var(--mono); font-size:12px; color-scheme:dark}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex; gap:5px; margin:24px 0 16px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch}
+  .tab{
+    font-family:var(--disp); font-weight:500; font-size:14px; color:var(--muted);
+    background:transparent; border:1px solid transparent; border-radius:10px; padding:9px 15px; cursor:pointer; white-space:nowrap; transition:.15s;
+  }
+  .tab:hover{color:var(--txt)}
+  .tab.active{color:var(--gold); background:var(--gold-soft); border-color:var(--gold-line)}
+  .tab .ct{font-family:var(--mono); font-size:11px; color:var(--faint); margin-left:6px}
+  .tab.active .ct{color:var(--gold)}
+  .view{display:none; animation:fade .25s ease}
+  .view.show{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+
+  /* ---------- accordion (days / topics) ---------- */
+  .grp-title{font-family:var(--disp); font-weight:600; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin:22px 4px 10px; display:flex; align-items:center; gap:10px}
+  .grp-title .rng{font-family:var(--mono); font-size:11px; color:var(--faint); text-transform:none; letter-spacing:0}
+  .grp-title .bar{flex:1; height:1px; background:var(--line)}
+
+  .acc{border:1px solid var(--line); border-radius:12px; margin-bottom:9px; background:var(--panel); overflow:hidden; transition:border-color .15s}
+  .acc.open{border-color:var(--line2)}
+  .acc-head{display:flex; align-items:center; gap:11px; padding:13px 15px; cursor:pointer}
+  .chk{width:21px; height:21px; border-radius:6px; border:1.6px solid var(--line2); flex:none; display:grid; place-items:center; cursor:pointer; transition:.15s; background:var(--panel2)}
+  .chk:hover{border-color:var(--gold)}
+  .chk.on{background:var(--done); border-color:var(--done)}
+  .chk.on::after{content:"✓"; font-size:13px; color:#0a1f18; font-weight:700}
+  .acc-head .meta{flex:1; min-width:0}
+  .acc-head .ttl{font-weight:500; font-size:14.5px; display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+  .acc-head .dt{font-family:var(--mono); font-size:11.5px; color:var(--faint)}
+  .acc-head .sum{font-size:12.5px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .acc.open .acc-head .sum{white-space:normal}
+  .caret{color:var(--faint); transition:transform .2s; flex:none; font-size:12px}
+  .acc.open .caret{transform:rotate(90deg)}
+  .acc-body{display:none; padding:2px 15px 16px; border-top:1px solid var(--line)}
+  .acc.open .acc-body{display:block}
+
+  .badge{font-family:var(--mono); font-size:10px; padding:2px 7px; border-radius:20px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap}
+  .badge.vh{color:var(--gold); border-color:var(--gold-line); background:var(--gold-soft)}
+  .badge.hi{color:var(--learn); border-color:rgba(91,168,255,.4)}
+  .badge.med{color:var(--muted)}
+  .badge.low{color:var(--faint)}
+  .badge.done{color:var(--done); border-color:rgba(63,211,166,.4); background:var(--done-soft)}
+  .badge.rev{color:var(--revday); border-color:rgba(199,146,234,.4); background:rgba(199,146,234,.10)}
+  .badge.dim{color:var(--faint)}
+
+  .plist{list-style:none; padding:0; margin:6px 0 4px; display:flex; flex-direction:column; gap:2px}
+  .pitem{display:flex; align-items:flex-start; gap:9px; padding:5px 6px; border-radius:7px; cursor:pointer; transition:.12s}
+  .pitem:hover{background:var(--panel2)}
+  .pbox{width:16px; height:16px; border-radius:5px; border:1.5px solid var(--line2); flex:none; margin-top:1px; display:grid; place-items:center; transition:.13s}
+  .pbox.on{background:var(--gold); border-color:var(--gold)}
+  .pbox.on::after{content:"✓"; font-size:10px; color:#1a1206; font-weight:700}
+  .pitem.on .ptxt{color:var(--faint); text-decoration:line-through}
+  .ptxt{font-size:13.5px}
+  .note{width:100%; margin-top:10px; background:var(--panel2); border:1px solid var(--line); border-radius:9px; color:var(--txt);
+    font-family:var(--body); font-size:13px; padding:9px 11px; resize:vertical; min-height:46px; line-height:1.5}
+  .note:focus{outline:none; border-color:var(--gold-line)}
+  .note::placeholder{color:var(--faint)}
+  .lbl{font-family:var(--mono); font-size:10.5px; color:var(--faint); text-transform:uppercase; letter-spacing:.07em; margin:12px 0 3px}
+
+  /* ---------- topic internals ---------- */
+  .seg{display:inline-flex; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:2px; gap:2px}
+  .seg button{font-family:var(--body); font-size:12px; color:var(--muted); background:transparent; border:none; border-radius:7px; padding:4px 10px; cursor:pointer; transition:.13s}
+  .seg button:hover{color:var(--txt)}
+  .seg button.sel{color:var(--txt); background:var(--panel3)}
+  .seg.status button.sel[data-v="done"]{color:var(--done); background:var(--done-soft)}
+  .seg.status button.sel[data-v="learning"]{color:var(--learn); background:var(--learn-soft)}
+  .seg.conf button.sel[data-v="shaky"]{color:var(--shaky); background:var(--shaky-soft)}
+  .seg.conf button.sel[data-v="ok"]{color:var(--gold); background:var(--gold-soft)}
+  .seg.conf button.sel[data-v="solid"]{color:var(--done); background:var(--done-soft)}
+  .ctrls{display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin:4px 0 6px}
+  .ctrl{display:flex; flex-direction:column; gap:5px}
+  .ctrl > span{font-family:var(--mono); font-size:10px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em}
+
+  .dtree{background:var(--panel2); border:1px solid var(--line); border-left:2px solid var(--gold-line); border-radius:9px; padding:11px 13px; margin:10px 0}
+  .dtree h4{margin:0 0 7px; font-family:var(--disp); font-size:12.5px; font-weight:600; color:var(--gold)}
+  .dtree ul{margin:0; padding-left:2px; list-style:none; display:flex; flex-direction:column; gap:5px}
+  .dtree li{font-size:13px; color:var(--txt)}
+  .dtree li .sig{color:var(--muted)}
+  .dtree li .to{color:var(--gold); font-weight:500; white-space:nowrap}
+  .arr{color:var(--faint)}
+
+  details.pat{border:1px solid var(--line); border-radius:9px; margin:7px 0; background:var(--panel2); overflow:hidden}
+  details.pat[open]{border-color:var(--line2)}
+  details.pat>summary{list-style:none; cursor:pointer; padding:10px 12px; display:flex; align-items:center; gap:9px; font-size:13.5px}
+  details.pat>summary::-webkit-details-marker{display:none}
+  details.pat>summary .pn{font-family:var(--disp); font-weight:600; font-size:11px; color:var(--gold); background:var(--gold-soft); border:1px solid var(--gold-line); border-radius:6px; padding:1px 7px; flex:none}
+  details.pat>summary .pname{font-weight:500}
+  details.pat .pbody{padding:0 12px 12px}
+  .trig{font-size:13px; margin:3px 0}
+  .trig b{color:var(--muted); font-weight:600}
+  .trig .q{color:var(--gold)}
+  .tell{font-size:12.5px; color:var(--muted); margin:3px 0}
+  .tell b{color:var(--learn)}
+  pre.code{background:#0F1117; border:1px solid var(--line); border-radius:8px; padding:11px 13px; overflow-x:auto; margin:8px 0 0; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:#D7DCE8}
+  .code .cm{color:#6B7283}
+  .codeslot{margin-top:8px}
+  .slot-empty{background:repeating-linear-gradient(45deg,var(--panel2),var(--panel2) 9px,#1c2029 9px,#1c2029 18px); border:1px dashed var(--line2); border-radius:8px; padding:11px 13px; font-size:12.5px; color:var(--muted)}
+  .slot-empty b{color:var(--gold)}
+  .codearea{width:100%; background:#0F1117; border:1px solid var(--line); border-radius:8px; color:#D7DCE8; font-family:var(--mono); font-size:12.5px; padding:10px 12px; resize:vertical; min-height:40px; line-height:1.5; margin-top:6px}
+  .codearea:focus{outline:none; border-color:var(--gold-line)}
+  .tinybtn{font-family:var(--mono); font-size:11px; color:var(--faint); background:none; border:none; cursor:pointer; padding:2px 4px}
+  .tinybtn:hover{color:var(--gold)}
+
+  /* ---------- revise tab ---------- */
+  .rev-intro{font-size:13.5px; color:var(--muted); margin:0 4px 14px}
+  .flip{border:1px solid var(--line); border-radius:12px; background:var(--panel); margin-bottom:10px; overflow:hidden}
+  .flip-head{display:flex; align-items:center; gap:10px; padding:13px 15px; flex-wrap:wrap}
+  .flip-head .fn{font-family:var(--disp); font-weight:600; font-size:15px; margin-right:auto}
+  .due{font-family:var(--mono); font-size:10px; color:var(--shaky); border:1px solid rgba(242,118,139,.4); background:var(--shaky-soft); border-radius:20px; padding:2px 8px}
+  .ago{font-family:var(--mono); font-size:11px; color:var(--faint)}
+  .flip-body{padding:0 15px 14px; border-top:1px solid var(--line)}
+  .reveal{margin-top:10px}
+  .reveal[hidden]{display:none}
+
+  /* ---------- bny tab ---------- */
+  .bny-facts{display:grid; grid-template-columns:1fr; gap:11px; margin-bottom:8px}
+  @media(min-width:680px){ .bny-facts{grid-template-columns:1fr 1fr} }
+  .fact{background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:13px 15px}
+  .fact h4{margin:0 0 8px; font-family:var(--disp); font-size:13px; font-weight:600; color:var(--gold)}
+  .fact p{margin:0; font-size:13px; color:var(--muted)}
+  .fact .k{color:var(--txt)}
+  .pipe{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px; margin-top:8px}
+  .pipe span{background:var(--panel2); border:1px solid var(--line); border-radius:7px; padding:4px 9px; font-family:var(--mono); font-size:11.5px}
+  .pipe .a{color:var(--faint)}
+
+  .check-card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px 6px 8px; margin-top:14px}
+  .check-card h3{font-family:var(--disp); font-size:14px; font-weight:600; margin:11px 12px 6px; display:flex; align-items:center; gap:9px}
+  .check-card h3 .c{font-family:var(--mono); font-size:11px; color:var(--faint); margin-left:auto; font-weight:400}
+  .chkrow{display:flex; align-items:flex-start; gap:10px; padding:7px 12px; border-radius:8px; cursor:pointer; transition:.12s}
+  .chkrow:hover{background:var(--panel2)}
+  .chkrow.on .ctx{color:var(--faint); text-decoration:line-through}
+  .ctx{font-size:13.5px}
+  .ctx small{display:block; color:var(--faint); font-size:12px; margin-top:1px; text-decoration:none}
+
+  .mocks{margin-top:14px}
+  .mock-tbl{width:100%; border-collapse:collapse; font-size:13px; margin-top:8px}
+  .mock-tbl th{text-align:left; font-family:var(--mono); font-size:10.5px; color:var(--faint); font-weight:400; text-transform:uppercase; letter-spacing:.05em; padding:6px 8px; border-bottom:1px solid var(--line)}
+  .mock-tbl td{padding:7px 8px; border-bottom:1px solid var(--line); color:var(--muted)}
+  .mock-tbl input{width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:6px; color:var(--txt); font-family:var(--body); font-size:12.5px; padding:5px 7px}
+  .mock-tbl input:focus{outline:none; border-color:var(--gold-line)}
+  .mock-tbl .del{color:var(--faint); cursor:pointer; background:none; border:none; font-size:15px}
+  .mock-tbl .del:hover{color:var(--shaky)}
+
+  .foot{margin-top:30px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); text-align:center; line-height:1.7}
+  .foot b{color:var(--muted)}
+  a.link{color:var(--gold); text-decoration:none} a.link:hover{text-decoration:underline}
+
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+
+  /* ---------- auth ---------- */
+  .saveind.err{color:var(--shaky); opacity:1}
+  .userchip{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted); font-family:var(--mono)}
+  .userchip .av{width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-family:var(--disp); font-weight:700; font-size:11px; color:#1a1206; background:var(--gold); text-transform:uppercase}
+  .streak{display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:12.5px; color:var(--muted)}
+  .streak b{font-family:var(--disp); color:var(--gold); font-size:14px}
+  .streak.cold{opacity:.5}
+
+  body:not(.authed) .topbar, body:not(.authed) .wrap{display:none}
+  .auth-overlay{
+    position:fixed; inset:0; z-index:200; display:none;
+    align-items:center; justify-content:center; padding:22px;
+    background:
+      radial-gradient(900px 480px at 78% -10%, rgba(244,184,96,.10), transparent 60%),
+      radial-gradient(800px 460px at 6% 8%, rgba(91,168,255,.07), transparent 55%),
+      var(--bg);
+  }
+  body.show-auth .auth-overlay{display:flex}
+  .auth-card{
+    width:100%; max-width:380px; background:var(--panel); border:1px solid var(--line);
+    border-radius:18px; padding:26px 24px 24px; box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .auth-brand{display:flex; align-items:baseline; gap:9px; margin-bottom:4px}
+  .auth-brand b{font-family:var(--disp); font-weight:700; font-size:20px; letter-spacing:-.01em}
+  .auth-brand .arw{color:var(--gold)}
+  .auth-brand small{color:var(--faint); font-size:11px; font-family:var(--mono)}
+  .auth-sub{color:var(--muted); font-size:13px; margin:6px 0 18px}
+  .auth-tabs{display:flex; gap:4px; background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:3px; margin-bottom:18px}
+  .auth-tab{flex:1; font-family:var(--disp); font-weight:500; font-size:13.5px; color:var(--muted); background:transparent; border:none; border-radius:8px; padding:8px; cursor:pointer; transition:.14s}
+  .auth-tab:hover{color:var(--txt)}
+  .auth-tab.active{color:var(--gold); background:var(--gold-soft)}
+  .auth-lbl{font-family:var(--mono); font-size:10.5px; color:var(--faint); text-transform:uppercase; letter-spacing:.07em; display:block; margin:0 0 6px}
+  .auth-input{
+    width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--txt);
+    border-radius:10px; padding:11px 12px; font-family:var(--body); font-size:14px; margin-bottom:14px;
+  }
+  .auth-input:focus{outline:none; border-color:var(--gold-line)}
+  .auth-input::placeholder{color:var(--faint)}
+  .pw-wrap{position:relative; margin-bottom:14px}
+  .pw-wrap .auth-input{margin-bottom:0; padding-right:46px}
+  .pw-toggle{
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    display:inline-flex; align-items:center; justify-content:center; line-height:0;
+    background:transparent; border:none; color:var(--faint); cursor:pointer; padding:5px; border-radius:7px;
+  }
+  .pw-toggle:hover{color:var(--gold)}
+  .pw-toggle .icon-off{display:none}
+  .pw-toggle.on .icon-on{display:none}
+  .pw-toggle.on .icon-off{display:inline-flex}
+  .auth-row{display:flex; justify-content:flex-end; align-items:center; min-height:18px; margin:-2px 0 12px}
+  .auth-link{font-size:12px; color:var(--muted); text-decoration:none; cursor:pointer; user-select:none}
+  .auth-link:hover{color:var(--gold); text-decoration:underline}
+  .auth-err{color:var(--shaky); font-size:12.5px; min-height:17px; margin:-4px 0 10px; transition:.15s}
+  .auth-submit{
+    width:100%; font-family:var(--disp); font-weight:600; font-size:14.5px; color:#1a1206;
+    background:var(--gold); border:1px solid var(--gold); border-radius:11px; padding:12px; cursor:pointer; transition:.15s;
+  }
+  .auth-submit:hover{filter:brightness(1.06)}
+  .auth-submit:disabled{opacity:.55; cursor:default; filter:none}
+  .auth-hint{color:var(--faint); font-size:12px; text-align:center; margin-top:15px; line-height:1.6}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / REGISTER -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-brand"><b>DSA Sprint <span class="arw">→</span> BNY</b><small>40-day OA push</small></div>
+    <div class="auth-sub" id="authSub">Sign in to pick up your prep where you left off.</div>
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" data-auth="login" type="button">Sign in</button>
+      <button class="auth-tab" data-auth="register" type="button">Create account</button>
+    </div>
+    <form id="authForm" autocomplete="on">
+      <label class="auth-lbl" for="authUser">Username</label>
+      <input class="auth-input" id="authUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. aanya" required />
+
+      <label class="auth-lbl" for="authPass" id="authPassLbl">Password</label>
+      <div class="pw-wrap">
+        <input class="auth-input" id="authPass" name="password" type="password" autocomplete="current-password" placeholder="your password" required />
+        <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+      </div>
+
+      <div id="authConfirmWrap" hidden>
+        <label class="auth-lbl" for="authPass2">Confirm password</label>
+        <div class="pw-wrap">
+          <input class="auth-input" id="authPass2" type="password" autocomplete="new-password" placeholder="re-enter password" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+        </div>
+      </div>
+
+      <div class="auth-row">
+        <a class="auth-link" id="forgotLink">Forgot password?</a>
+        <a class="auth-link" id="backLink" hidden>← Back to sign in</a>
+      </div>
+
+      <div class="auth-err" id="authErr"></div>
+      <button class="auth-submit" id="authSubmit" type="submit">Sign in</button>
+    </form>
+    <div class="auth-hint" id="authHint">New here? Create an account — your data lives only on this computer.</div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><b>DSA Sprint <span class="arw">→</span> BNY</b><small>40-day OA push</small></div>
+    <div class="streak cold" id="streak" title="Consecutive days with activity">🔥 <b id="streakNum">0</b> day streak</div>
+    <div class="countdown"><span class="num" id="cdNum">–</span><span>days to BNY</span></div>
+    <span class="saveind" id="saveInd">saved</span>
+    <div class="userchip" id="userChip" hidden><span class="av" id="userAv"></span><span id="userName"></span></div>
+    <div class="tb-actions">
+      <button class="btn" id="btnExport">Export</button>
+      <button class="btn" id="btnImport">Import</button>
+      <button class="btn danger" id="btnReset">Reset</button>
+      <button class="btn" id="btnLogout">Sign out</button>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden />
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- DASHBOARD -->
+  <div class="dash">
+    <div class="card grid-card">
+      <div class="grid-head">
+        <h2>Your 6-week sprint</h2>
+        <div class="legend">
+          <span><i style="background:rgba(244,184,96,.5)"></i>study</span>
+          <span><i style="background:var(--revday)"></i>revise</span>
+          <span><i style="background:var(--learn)"></i>mock / BNY</span>
+          <span><i style="background:var(--done)"></i>done</span>
+        </div>
+      </div>
+      <div id="gridHost"></div>
+    </div>
+
+    <div class="card stats">
+      <div class="ring-wrap">
+        <div class="ring" id="ring" style="--p:0"><div class="inner"><b id="ringPct">0%</b><span>days done</span></div></div>
+        <div class="ring-side">
+          <div class="big" id="ringDays">0 / 42 days</div>
+          <div class="sub" id="ringTopics">0 / 14 topics solid</div>
+        </div>
+      </div>
+      <div class="statgrid">
+        <div class="stat gold"><b id="stTopics">0</b><span>topics done / 14</span></div>
+        <div class="stat done"><b id="stDays">0</b><span>days complete / 42</span></div>
+        <div class="stat learn"><b id="stProbs">0</b><span>problems ticked</span></div>
+        <div class="stat"><b id="stRev">0</b><span>topics revised</span></div>
+      </div>
+      <div class="bnydate">
+        <span>BNY drive date</span>
+        <input type="date" id="bnyDate" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="sprint">Sprint</button>
+    <button class="tab" data-tab="topics">Topics <span class="ct" id="tcTopics"></span></button>
+    <button class="tab" data-tab="revise">Revise <span class="ct" id="tcRevise"></span></button>
+    <button class="tab" data-tab="bny">BNY prep</button>
+  </div>
+
+  <div class="view show" id="view-sprint"></div>
+  <div class="view" id="view-topics"></div>
+  <div class="view" id="view-revise"></div>
+  <div class="view" id="view-bny"></div>
+
+  <div class="foot">
+    <b>How to use:</b> tick a day's box (or its problems) to fill the grid. Set each topic's status + confidence — <span style="color:var(--shaky)">shaky</span> topics float to the top of <b>Revise</b>.<br>
+    Finish a topic → ask Claude to generate its C++ card → paste it into that topic's template slot (it saves automatically).<br>
+    Progress saves to your account in SQLite automatically. Use <b>Export</b> to back up or move it to another device.
+  </div>
+</div>
+
+<script>
+/* ============================== DATA ============================== */
+
+// 6 weeks × 7 days. type: study | buffer | revision | mock | bny
+const WEEKS = [
+ {n:1, title:"Stacks & Queues + Heaps", range:"Jun 22–28", days:[
+   {id:"d1", date:"Mon Jun 22", dom:22, type:"study", t:"S&Q — foundations",
+     p:["stack & queue via array / linked list","stack-from-queues, queue-from-stacks","valid parentheses","min-stack / O(1) min"]},
+   {id:"d2", date:"Tue Jun 23", dom:23, type:"study", t:"S&Q — monotonic stack",
+     p:["next/prev greater & smaller element","stock span, daily temperatures","asteroid collision","remove K digits"]},
+   {id:"d3", date:"Wed Jun 24", dom:24, type:"study", t:"S&Q — monotonic (hard) + deque",
+     p:["largest rectangle in histogram","trapping rain water","sum of subarray minimums","sliding-window maximum (deque)","infix↔postfix, evaluate"]},
+   {id:"d4", date:"Thu Jun 25", dom:25, type:"study", t:"Heaps — top-K",
+     p:["kth largest / smallest","K closest points","top-K frequent (heap vs bucket)"]},
+   {id:"d5", date:"Fri Jun 26", dom:26, type:"study", t:"Heaps — merge & two-heaps",
+     p:["merge K sorted lists/arrays","median from data stream (two heaps)","connect ropes / task scheduler / reorganize string"]},
+   {id:"d6", date:"Sat Jun 27", dom:27, type:"buffer", t:"Buffer / mixed practice",
+     p:["6–8 mixed S&Q + Heap problems","time 2 of them","catch up if behind"]},
+   {id:"d7", date:"Sun Jun 28", dom:28, type:"revision", t:"REVISION 1",
+     p:["card S&Q + Heaps","blank-paper templates","re-solve histogram + median-stream cold"]},
+ ]},
+ {n:2, title:"Strings + Linked List + Recursion", range:"Jun 29–Jul 5", days:[
+   {id:"d8", date:"Mon Jun 29", dom:29, type:"study", t:"Strings — two-pointer & frequency",
+     p:["valid palindrome (+k deletions)","valid / group anagrams","isomorphic, ransom note"]},
+   {id:"d9", date:"Tue Jun 30", dom:30, type:"study", t:"Strings — scan & parse",
+     p:["longest common prefix, compression","roman ↔ integer","atoi, multiply / add strings"]},
+   {id:"d10", date:"Wed Jul 1", dom:1, type:"study", t:"Linked List — Floyd",
+     p:["dummy-node technique","detect cycle + cycle start","find middle, palindrome LL"]},
+   {id:"d11", date:"Thu Jul 2", dom:2, type:"study", t:"Linked List — reverse & merge",
+     p:["reverse (iterative, groups of K, i..j)","nth from end, remove nth","merge two sorted, add two numbers","copy random pointer, LRU cache"]},
+   {id:"d12", date:"Fri Jul 3", dom:3, type:"study", t:"Recursion — subsequences",
+     p:["pick / not-pick master template","subsets I / II","combination sum I / II / III"]},
+   {id:"d13", date:"Sat Jul 4", dom:4, type:"study", t:"Recursion — backtracking",
+     p:["permutations (swap + used[])","N-Queens, rat in a maze","word search, palindrome partitioning","generate parentheses"]},
+   {id:"d14", date:"Sun Jul 5", dom:5, type:"revision", t:"REVISION 2",
+     p:["card Strings + LL + Recursion","re-solve LRU + N-Queens cold","mixed set across done topics"]},
+ ]},
+ {n:3, title:"Binary Trees + Binary Search", range:"Jul 6–12", days:[
+   {id:"d15", date:"Mon Jul 6", dom:6, type:"study", t:"Trees — traversals",
+     p:["pre/in/post (recursive + iterative)","level-order BFS"]},
+   {id:"d16", date:"Tue Jul 7", dom:7, type:"study", t:"Trees — properties & views",
+     p:["height, diameter, balanced","max path sum (return-up)","top/bottom/left/right + vertical view"]},
+   {id:"d17", date:"Wed Jul 8", dom:8, type:"study", t:"Trees — LCA & construct",
+     p:["LCA, nodes at distance K, root-to-node path","build from inorder+preorder / +postorder","serialize & deserialize","boundary traversal"]},
+   {id:"d18", date:"Thu Jul 9", dom:9, type:"study", t:"Binary Search — array",
+     p:["lower / upper bound, first/last, count","rotated array search, peak element","single element in sorted, search 2D matrix"]},
+   {id:"d19", date:"Fri Jul 10", dom:10, type:"study", t:"Binary Search — on the answer",
+     p:["Koko bananas, ship within D days","split array largest sum / painter","aggressive cows, book allocation","median of two sorted arrays"]},
+   {id:"d20", date:"Sat Jul 11", dom:11, type:"buffer", t:"Buffer / mixed practice",
+     p:["mixed Trees + Binary Search","time 2","catch up"]},
+   {id:"d21", date:"Sun Jul 12", dom:12, type:"revision", t:"REVISION 3",
+     p:["card Trees + Binary Search","re-solve max-path-sum + median-of-two cold","mixed set"]},
+ ]},
+ {n:4, title:"BST + Greedy + Graphs (start)", range:"Jul 13–19", days:[
+   {id:"d22", date:"Mon Jul 13", dom:13, type:"study", t:"BST — ops & order",
+     p:["search / insert / delete","floor & ceil, kth smallest/largest","inorder successor / predecessor"]},
+   {id:"d23", date:"Tue Jul 14", dom:14, type:"study", t:"BST — validate & construct",
+     p:["validate BST, LCA in BST, two-sum","construct from preorder","BST iterator"]},
+   {id:"d24", date:"Wed Jul 15", dom:15, type:"study", t:"Greedy — intervals",
+     p:["activity selection, non-overlapping","merge intervals, meeting rooms","min platforms"]},
+   {id:"d25", date:"Thu Jul 16", dom:16, type:"study", t:"Greedy — sort + scan",
+     p:["fractional knapsack","job sequencing w/ deadlines","min coins, candy, gas station, jump game I/II"]},
+   {id:"d26", date:"Fri Jul 17", dom:17, type:"study", t:"Graphs — traversal & grids",
+     p:["adjacency list/matrix, BFS, DFS","number of islands, flood fill","multi-source BFS (rotten oranges), 0/1 matrix"]},
+   {id:"d27", date:"Sat Jul 18", dom:18, type:"study", t:"Graphs — cycle & topo",
+     p:["cycle: undirected + directed","topological sort (DFS + Kahn's)","bipartite check"]},
+   {id:"d28", date:"Sun Jul 19", dom:19, type:"revision", t:"REVISION 4",
+     p:["card BST + Greedy + Graphs-so-far","re-solve min-platforms + topo-sort cold"]},
+ ]},
+ {n:5, title:"Graphs (finish) + DP (start)", range:"Jul 20–26", days:[
+   {id:"d29", date:"Mon Jul 20", dom:20, type:"study", t:"Graphs — shortest path",
+     p:["BFS (unweighted)","Dijkstra (min-heap)","Bellman-Ford*, Floyd-Warshall*","shortest path in a DAG"]},
+   {id:"d30", date:"Tue Jul 21", dom:21, type:"study", t:"Graphs — MST & DSU",
+     p:["Prim's, Kruskal's","union-find (rank + path compression)","number of provinces, accounts merge"]},
+   {id:"d31", date:"Wed Jul 22", dom:22, type:"study", t:"DP — 1D ladder",
+     p:["recursion → memo → tab → space-opt","climbing stairs / frog jump","house robber I / II"]},
+   {id:"d32", date:"Thu Jul 23", dom:23, type:"study", t:"DP — 2D grid",
+     p:["unique paths (+ obstacles)","min path sum, triangle","cherry pickup"]},
+   {id:"d33", date:"Fri Jul 24", dom:24, type:"study", t:"DP — knapsack family",
+     p:["subset-sum, partition equal subset","target sum, count subsets sum-K","0/1 + unbounded knapsack","coin change I/II, rod cutting"]},
+   {id:"d34", date:"Sat Jul 25", dom:25, type:"buffer", t:"Buffer / mixed practice",
+     p:["mixed Graphs + DP","time 2","slack before the DP finale"]},
+   {id:"d35", date:"Sun Jul 26", dom:26, type:"revision", t:"REVISION 5",
+     p:["card Graphs + DP-so-far","re-solve Dijkstra + 0/1-knapsack cold"]},
+ ]},
+ {n:6, title:"DP (finish) + Tries + BNY pivot", range:"Jul 27–Aug 2", days:[
+   {id:"d36", date:"Mon Jul 27", dom:27, type:"study", t:"DP — LCS / string family",
+     p:["LCS, longest common substring, LPS","edit distance, distinct subsequences","shortest common supersequence","wildcard matching"]},
+   {id:"d37", date:"Tue Jul 28", dom:28, type:"study", t:"DP — finishers",
+     p:["LIS (n² + n·log n), print it, string chain","stocks buy/sell I–VI (state machine)","partition/MCM, palindrome-part II, burst balloons*","DP on squares, DP on trees"]},
+   {id:"d38", date:"Wed Jul 29", dom:29, type:"study", t:"Tries + advanced strings",
+     p:["trie insert / search / startsWith","word search II, max XOR (bitwise trie)","KMP / Z / Manacher* (skim — rare on OA)"]},
+   {id:"d39", date:"Thu Jul 30", dom:30, type:"revision", t:"REVISION 6 + CS fundamentals",
+     p:["full DP + Tries card","OOP / DBMS / SQL refresh start"]},
+   {id:"d40", date:"Fri Jul 31", dom:31, type:"mock", t:"BNY MOCK OA #1",
+     p:["timed HackerRank: 1 easy + 2 medium + 1 hard","2 hours, no pausing","review every miss → log it"]},
+   {id:"d41", date:"Sat Aug 1", dom:1, type:"bny", t:"BNY prep day",
+     p:["OOP deep + DBMS + SQL","merge sort vs quick sort (write both cold)","projects deep-dive, 5 puzzles","polish 2-min intro + 'why BNY'"]},
+   {id:"d42", date:"Sun Aug 2", dom:2, type:"mock", t:"BNY MOCK OA #2 + full sweep",
+     p:["second timed mock + review","sweep all 14 cheat-sheet sections","you're ready"]},
+ ]},
+];
+
+const CM = '<span class="cm">'; // open code comment span helper (used via marker below)
+
+// 14 topics. done:true => full template; else templates are fill-in slots.
+const TOPICS = [
+ {id:"sw", name:"Sliding Window & Two Pointer", pr:"done", days:"done", done:true,
+  tree:[
+    ['"subarray/substring of size K"','Fixed window'],
+    ['"longest … at most K distinct / such that [cond]"','Variable window — longest valid'],
+    ['"smallest / shortest window containing …"','Variable window — shrink to min'],
+    ['"number of subarrays with exactly K …"','atMost(K) − atMost(K−1)'],
+    ['"sorted array → pair / triplet with sum"','Two pointers from ends'],
+    ['"container / most water / trapping (two-ptr)"','Opposite ends, move smaller side'],
+    ['"remove dups in place / move zeros / partition"','Slow–fast write pointer'],
+  ],
+  pats:[
+   {n:1,name:"Fixed window",trig:'"size K subarray / substring"',
+    code:"int sum=0,best=INT_MIN;\nfor(int r=0;r<(int)a.size();r++){\n  sum+=a[r];\n  if(r>=k) sum-=a[r-k];        // §drop element leaving window§\n  if(r>=k-1) best=max(best,sum);\n}"},
+   {n:2,name:"Variable window — longest valid",trig:'"longest … at most K …"',
+    code:"int l=0,best=0;\nfor(int r=0;r<(int)s.size();r++){\n  add(s[r]);\n  while(invalid()){ remove(s[l]); l++; }  // §shrink only while broken§\n  best=max(best,r-l+1);\n}"},
+   {n:3,name:"Variable window — shrink to min",trig:'"smallest / shortest window that …"',
+    code:"int l=0,best=INT_MAX;\nfor(int r=0;r<(int)s.size();r++){\n  add(s[r]);\n  while(valid()){ best=min(best,r-l+1); remove(s[l]); l++; }\n}"},
+   {n:4,name:"Count windows (exactly K)",trig:'"number of subarrays with exactly K"',
+    code:"auto atMost=[&](int K){ /* §sliding window count with <= K§ */ };\nreturn atMost(K) - atMost(K-1);"},
+   {n:5,name:"Two pointers (sorted)",trig:'"sorted, pair/triplet sum = target"',
+    code:"int i=0,j=(int)a.size()-1;\nwhile(i<j){ int s=a[i]+a[j];\n  if(s==t){ /*record*/ i++; j--; }\n  else if(s<t) i++; else j--;\n}"},
+   {n:6,name:"Opposite-end greedy",trig:'"most water / trapping rain water"',
+    code:"int i=0,j=n-1,res=0,lmax=0,rmax=0;\nwhile(i<j){\n  if(h[i]<h[j]){ lmax=max(lmax,h[i]); res+=lmax-h[i]; i++; }\n  else        { rmax=max(rmax,h[j]); res+=rmax-h[j]; j--; }\n}"},
+   {n:7,name:"Slow–fast write",trig:'"remove dups in place / move zeros / partition"',
+    code:"int w=0;\nfor(int r=0;r<n;r++) if(keep(a[r])) a[w++]=a[r];\n// §w = new length§"},
+  ]},
+
+ {id:"bit", name:"Bit Manipulation", pr:"done", days:"done", done:true,
+  tree:[
+    ['"check / set / clear / toggle the i-th bit"','Bit ops'],
+    ['"count number of 1s / set bits"','Brian Kernighan'],
+    ['"is it a power of two"','n & (n−1) == 0'],
+    ['"every element twice except one"','XOR fold'],
+    ['"two appear once / thrice except one"','XOR partition / bit buckets'],
+    ['"generate all subsets, n ≤ 20"','Bitmask enumeration'],
+  ],
+  pats:[
+   {n:1,name:"Bit basics",trig:'"the i-th bit"',
+    code:"bool get(int x,int i){ return (x>>i)&1; }\nint  setb(int x,int i){ return x |  (1<<i); }\nint  clr (int x,int i){ return x & ~(1<<i); }\nint  tgl (int x,int i){ return x ^  (1<<i); }\nint  lowbit(int x){ return x & -x; }   // §rightmost set bit§"},
+   {n:2,name:"Count set bits",trig:'"number of 1 bits / Hamming weight"',
+    code:"int c=0; while(x){ x &= (x-1); c++; }  // §clears lowest set bit each step§\nreturn c;"},
+   {n:3,name:"Power of two",trig:'"is power of two"',tell:"x > 0.",
+    code:"return x>0 && (x & (x-1))==0;"},
+   {n:4,name:"Single number (XOR)",trig:'"every element appears twice except one"',
+    code:"int ans=0; for(int v:a) ans^=v;  // §pairs cancel§\nreturn ans;"},
+   {n:5,name:"Single number II",trig:'"every element appears thrice except one"',
+    code:"int ones=0,twos=0;\nfor(int v:a){ ones=(ones^v)&~twos; twos=(twos^v)&~ones; }\nreturn ones;"},
+   {n:6,name:"Two single numbers",trig:'"two elements appear once, rest twice"',
+    code:"long x=0; for(int v:a) x^=v;        // §x = a ^ b§\nint diff = x & -x;                  // §a bit where a,b differ§\nint p=0,q=0; for(int v:a) (v&diff)? p^=v : q^=v;"},
+   {n:7,name:"Subset enumeration",trig:'"generate all subsets"',tell:"n ≤ ~20.",
+    code:"for(int mask=0; mask<(1<<n); mask++)\n  for(int i=0;i<n;i++) if(mask&(1<<i)) /* §i is in subset§ */;"},
+  ]},
+
+ {id:"sq", name:"Stacks & Queues", pr:"hi", days:3, done:false,
+  tree:[
+    ['"next/previous greater or smaller", "stock span", "temperatures"','Monotonic stack'],
+    ['"largest rectangle in histogram", "trapping rain water"','Monotonic stack (area)'],
+    ['"sliding window maximum"','Monotonic deque'],
+    ['"valid / balanced parentheses"','Stack of brackets/indices'],
+    ['"get min/max in O(1)"','Min-stack (paired)'],
+    ['"evaluate / convert expression"','Expression stack'],
+    ['"queue using stacks / stack using queues"','Two-structure simulation'],
+  ],
+  pats:[
+   {n:1,name:"Monotonic stack (NGE/NSE/PGE/PSE)",trig:'"next/previous greater or smaller element"',tell:"answer depends on the nearest bigger/smaller bar."},
+   {n:2,name:"Monotonic stack — area",trig:'"largest rectangle in histogram", "trapping rain water", "sum of subarray minimums"'},
+   {n:3,name:"Monotonic deque",trig:'"maximum of every window of size K"'},
+   {n:4,name:"Balanced brackets",trig:'"valid parentheses", "longest valid parentheses"'},
+   {n:5,name:"Min-stack",trig:'"push/pop/top and get-min all in O(1)"'},
+   {n:6,name:"Expression eval",trig:'"infix → postfix/prefix", "evaluate postfix"'},
+   {n:7,name:"Stack/queue implementation",trig:'"implement X using Y"'},
+  ]},
+
+ {id:"heap", name:"Heaps", pr:"hi", days:2, done:false,
+  tree:[
+    ['"kth largest/smallest", "top K", "K closest"','Size-K heap (opposite type)'],
+    ['"top K frequent"','Heap or bucket sort'],
+    ['"merge K sorted lists / arrays"','Min-heap of heads'],
+    ['"median of a running stream"','Two heaps (max-low + min-high)'],
+    ['"min cost to connect", "task scheduler", "reorganize"','Greedy with heap'],
+  ],
+  pats:[
+   {n:1,name:"Top-K (size-K heap)",trig:'"kth largest / smallest", "K closest points"',tell:"kth largest → min-heap of size k; kth smallest → max-heap of size k."},
+   {n:2,name:"Top-K frequent",trig:'"K most frequent elements"',tell:"bucket sort by frequency is O(n) vs heap O(n log k)."},
+   {n:3,name:"Merge K sorted",trig:'"merge K sorted lists/arrays"'},
+   {n:4,name:"Two heaps — median",trig:'"find median from a data stream"'},
+   {n:5,name:"Greedy with heap",trig:'"minimum cost to combine", "reorganize string", "task scheduler"'},
+  ]},
+
+ {id:"str", name:"Strings (basic)", pr:"hi", days:2, done:false,
+  tree:[
+    ['"palindrome?", "reverse words", "valid palindrome with ≤k deletions"','Two-pointer on chars'],
+    ['"anagram / group / isomorphic / ransom note"','Frequency map'],
+    ['"longest common prefix / compress / count"','Linear scan'],
+    ['"roman ↔ int / atoi / multiply / add strings"','Parse & simulate'],
+  ],
+  pats:[
+   {n:1,name:"Two-pointer on chars",trig:'"is palindrome", "reverse", "≤ k deletions"'},
+   {n:2,name:"Frequency / hashmap",trig:'"anagram", "group anagrams", "isomorphic", "ransom note"',tell:"26-size vector beats a map for lowercase-only."},
+   {n:3,name:"Linear scan",trig:'"longest common prefix", "string compression"'},
+   {n:4,name:"Parse & simulate",trig:'"roman to integer", "atoi", "multiply strings"'},
+  ]},
+
+ {id:"ll", name:"Linked List", pr:"med", days:2, done:false,
+  tree:[
+    ['"detect cycle / cycle start / find middle / palindrome list"','Fast & slow (Floyd)'],
+    ['"reverse list / in groups of K / between i..j"','Iterative reversal'],
+    ['"nth from end / remove nth / intersection"','Two-pointer gap'],
+    ['"merge two sorted / add two numbers / sort list"','Merge with dummy'],
+    ['"copy with random pointer / LRU cache"','Hashmap + pointers / DLL'],
+    ['general insert/delete','Dummy node'],
+  ],
+  pats:[
+   {n:1,name:"Dummy node",trig:'"head may change", "insert/delete cleanly"'},
+   {n:2,name:"Fast & slow (Floyd)",trig:'"cycle", "middle", "palindrome list"'},
+   {n:3,name:"Iterative reverse",trig:'"reverse list / in groups of K / i..j"'},
+   {n:4,name:"Two-pointer gap",trig:'"nth node from end", "remove nth", "intersection"'},
+   {n:5,name:"Merge",trig:'"merge two sorted", "add two numbers", "sort a linked list"'},
+   {n:6,name:"Hashmap / DLL",trig:'"copy with random pointer", "LRU cache"'},
+  ]},
+
+ {id:"rec", name:"Recursion & Backtracking", pr:"hi", days:2, done:false,
+  tree:[
+    ['"all / count subsequences", "subsets"','Pick / not-pick'],
+    ['"combination sum", "subsets with duplicates"','Combinations (sort + skip dups)'],
+    ['"all permutations"','Permutations (swap or used[])'],
+    ['"N-Queens / Sudoku / maze / word search / partition / parens"','Backtracking (place → recurse → undo)'],
+  ],
+  pats:[
+   {n:1,name:"Pick / not-pick (master)",trig:'"print/return all subsequences", "subsets"',tell:"these ARE the knapsack-DP recurrences later — learn them well."},
+   {n:2,name:"Combinations",trig:'"combination sum", "subsets II"',tell:"sort first, skip equal siblings to dedupe."},
+   {n:3,name:"Permutations",trig:'"all permutations / arrangements"'},
+   {n:4,name:"Backtracking grid",trig:'"N-Queens", "Sudoku", "rat in a maze", "word search", "generate parentheses"',tell:"n ≤ ~12 and 'find all configurations' ⇒ backtracking."},
+  ]},
+
+ {id:"bt", name:"Binary Trees", pr:"hi", days:3, done:false,
+  tree:[
+    ['"pre / in / post / level order"','Traversals (rec + iter, BFS queue)'],
+    ['"height / diameter / balanced / max path sum"','Bottom-up recursion (return up)'],
+    ['"top / bottom / left / right / vertical view"','BFS + map by horizontal distance'],
+    ['"LCA / nodes at distance K / root-to-node path"','DFS with path / parent map'],
+    ['"construct from traversals", "serialize"','Index-driven build'],
+    ['"symmetric / identical / boundary"','Mirror DFS / structured traversal'],
+  ],
+  pats:[
+   {n:1,name:"Traversals",trig:'"inorder / preorder / postorder / level order"',tell:"iterative needs an explicit stack; level-order needs a queue."},
+   {n:2,name:"Bottom-up properties",trig:'"height", "diameter", "balanced", "max path sum"',tell:"return one value up, update a global answer inside."},
+   {n:3,name:"Views (BFS + HD)",trig:'"top/bottom/left/right/vertical view"'},
+   {n:4,name:"LCA / path",trig:'"lowest common ancestor", "path from root to node", "distance K"'},
+   {n:5,name:"Construct",trig:'"build from inorder + preorder/postorder"'},
+   {n:6,name:"Serialize / deserialize",trig:'"encode and decode a tree"'},
+  ]},
+
+ {id:"bs", name:"Binary Search", pr:"vh", days:2, done:false,
+  tree:[
+    ['"sorted → find / first / last / count / bound"','Classic BS / bounds'],
+    ['"rotated sorted / peak / single element / 2D matrix"','Modified BS (which half is sorted)'],
+    ['"minimize the max / maximize the min / can-we-do-it-in-≤-X / allocate / Koko / cows / painter"','BS on the answer'],
+    ['"median of two sorted arrays"','BS on partition'],
+  ],
+  pats:[
+   {n:1,name:"Bounds",trig:'"lower bound / upper bound / first / last / count occurrences"'},
+   {n:2,name:"Modified-array BS",trig:'"rotated sorted array", "peak element", "single non-duplicate"',tell:"check which half is sorted, then decide the side."},
+   {n:3,name:"BS on the answer",trig:'"minimum largest sum", "minimum days/speed", "max-min", "allocate"',tell:"if feasible(x) is monotonic over a value range → binary search that range. THE BNY favorite (upper/lower bound)."},
+   {n:4,name:"Partition BS",trig:'"median of two sorted arrays"'},
+  ]},
+
+ {id:"bst", name:"Binary Search Trees", pr:"med", days:2, done:false,
+  tree:[
+    ['"search / insert / delete in BST"','BST ops (go left/right by value)'],
+    ['"floor / ceil / kth / successor / predecessor"','Controlled inorder'],
+    ['"validate BST / LCA in BST / two-sum"','Range bounds / split point'],
+    ['"construct from preorder / iterator / recover / largest BST"','Bounds build / stack'],
+  ],
+  pats:[
+   {n:1,name:"BST ops",trig:'"search / insert / delete a node"'},
+   {n:2,name:"Inorder-driven",trig:'"kth smallest/largest", "successor/predecessor", "floor/ceil"',tell:"BST inorder = sorted order; walk it controlled."},
+   {n:3,name:"Validate (min/max range)",trig:'"validate a BST"'},
+   {n:4,name:"LCA by split",trig:'"LCA in a BST", "two-sum in a BST"'},
+   {n:5,name:"Construct / iterator",trig:'"construct BST from preorder", "BST iterator", "recover BST"'},
+  ]},
+
+ {id:"greedy", name:"Greedy", pr:"hi", days:2, done:false,
+  tree:[
+    ['"max non-overlapping / min rooms / platforms / merge / meetings"','Interval scheduling (sort by end/start)'],
+    ['"fractional knapsack / job sequencing with deadline"','Sort by ratio/deadline + pick'],
+    ['"min coins / candy / gas station / jump game"','Local-optimal scan'],
+  ],
+  pats:[
+   {n:1,name:"Interval scheduling",trig:'"non-overlapping", "minimum rooms/platforms", "merge intervals", "meeting rooms"',tell:"sort by end-time to maximize count; by start-time to merge."},
+   {n:2,name:"Sort + pick",trig:'"fractional knapsack", "job sequencing with deadlines"'},
+   {n:3,name:"Local scan",trig:'"minimum coins", "candy", "gas station", "jump game I/II"',tell:"justify with an exchange argument before trusting greedy."},
+  ]},
+
+ {id:"graph", name:"Graphs", pr:"vh", days:4, done:false,
+  tree:[
+    ['"shortest path in unweighted / min steps / fewest moves"','BFS'],
+    ['"connected components / islands / regions / flood fill"','DFS · BFS · or DSU'],
+    ['"rotten oranges / nearest 0 / spread from many sources"','Multi-source BFS'],
+    ['"detect a cycle"','undirected: DSU/DFS · directed: colors/Kahn'],
+    ['"order with prerequisites / build order"','Topological sort'],
+    ['"two-color / bipartite / odd cycle"','BFS/DFS coloring'],
+    ['"weighted shortest path (non-negative)"','Dijkstra (min-heap)'],
+    ['"negative edges" / "all pairs"','Bellman-Ford / Floyd-Warshall'],
+    ['"connect all nodes at minimum cost"','MST: Prim / Kruskal'],
+    ['"merge accounts / provinces / redundant connection"','Union-Find'],
+  ],
+  pats:[
+   {n:1,name:"BFS",trig:'"shortest path in an unweighted graph", "minimum number of steps"'},
+   {n:2,name:"DFS",trig:'"explore / count components / paths"'},
+   {n:3,name:"Multi-source BFS",trig:'"rotten oranges", "distance to nearest 0", "walls and gates"',tell:"push ALL sources at distance 0, then BFS once."},
+   {n:4,name:"Cycle detection",trig:'"does the graph contain a cycle"',tell:"undirected → DSU or visited+parent; directed → 3-color DFS or Kahn leftover."},
+   {n:5,name:"Topological sort",trig:'"course schedule", "build/compile order", "prerequisites"'},
+   {n:6,name:"Bipartite check",trig:'"can the graph be 2-colored", "two groups"'},
+   {n:7,name:"Dijkstra",trig:'"shortest path with non-negative weights", "min time/cost"',tell:"min-heap of {dist,node}; skip stale pops."},
+   {n:8,name:"Bellman-Ford / Floyd-Warshall",trig:'"negative weights" / "all-pairs shortest path"'},
+   {n:9,name:"MST (Prim / Kruskal)",trig:'"connect all points at minimum total cost"'},
+   {n:10,name:"Union-Find (DSU)",trig:'"number of provinces", "accounts merge", "redundant connection"',tell:"union by rank + path compression ≈ O(α)."},
+  ]},
+
+ {id:"dp", name:"Dynamic Programming", pr:"vh", days:5, done:false,
+  tree:[
+    ['"ways to climb / reach / tile", "rob houses"','1D DP'],
+    ['"paths in a grid / min path sum / triangle"','2D grid DP'],
+    ['"subset / partition / target sum / coin change / knapsack / rod"','Take-or-skip on items'],
+    ['"two strings: LCS / edit distance / SCS / wildcard"','2D string DP on (i,j)'],
+    ['"longest increasing / divisible / chain (ordered subsequence)"','LIS family'],
+    ['"buy/sell stock (cooldown / fee / k transactions)"','State-machine DP'],
+    ['"min cost to cut / merge / burst between i..j"','Partition / interval DP'],
+    ['"largest square / rectangle of 1s"','DP on squares'],
+    ['"rob / independent set on a tree, tree diameter"','DP on trees'],
+  ],
+  pats:[
+   {n:1,name:"1D DP",trig:'"climbing stairs", "frog jump", "house robber"',tell:"state = index; usually 2 vars after space-opt."},
+   {n:2,name:"2D grid DP",trig:'"unique paths", "min path sum", "triangle"'},
+   {n:3,name:"Knapsack (0/1 & unbounded)",trig:'"subset-sum", "partition equal", "target sum", "coin change", "rod cutting"',tell:"pick / not-pick over items × capacity — same shape as recursion subsequences."},
+   {n:4,name:"String DP (LCS family)",trig:'"longest common subsequence", "edit distance", "wildcard/regex matching"',tell:"state = (i,j) over the two strings."},
+   {n:5,name:"LIS family",trig:'"longest increasing subsequence", "largest divisible subset", "longest string chain"',tell:"n² DP, or patience sorting + binary search for n·log n."},
+   {n:6,name:"Stocks (state machine)",trig:'"best time to buy and sell stock" (+cooldown/fee/k)'},
+   {n:7,name:"Partition / MCM",trig:'"matrix chain", "min cost to cut a stick", "burst balloons", "palindrome partitioning II"',tell:"try every split point k in (i, j)."},
+   {n:8,name:"DP on squares",trig:'"maximal square / rectangle of 1s"'},
+   {n:9,name:"DP on trees",trig:'"house robber III", "tree diameter via DP"'},
+  ]},
+
+ {id:"trie", name:"Tries + Advanced Strings", pr:"low", days:2, done:false,
+  tree:[
+    ['"insert / search / startsWith / autocomplete / prefix count"','Trie'],
+    ['"word search II (many words in a grid)"','Trie + DFS'],
+    ['"maximum XOR of two numbers"','Bitwise trie'],
+    ['"find pattern occurrences in O(n+m)"','KMP / Z / Rabin-Karp'],
+    ['"longest palindromic substring in O(n)"','Manacher (or expand-around-center O(n²))'],
+  ],
+  pats:[
+   {n:1,name:"Trie ops",trig:'"prefix", "startsWith", "longest word built from words"'},
+   {n:2,name:"Trie + DFS",trig:'"word search II", "find all dictionary words in a board"'},
+   {n:3,name:"Bitwise trie",trig:'"maximum XOR of two numbers"'},
+   {n:4,name:"KMP / Z / Rabin-Karp",trig:'"substring search", "pattern matching"',tell:"rarely on OAs — interview / CP territory."},
+   {n:5,name:"Manacher",trig:'"longest palindromic substring in linear time"',tell:"expand-around-center (O(n²)) is usually enough for interviews."},
+  ]},
+];
+
+// BNY interview prep checklist
+const BNY_CHECKS = [
+ {h:"OA-day tactics", items:[
+   {id:"oa1", t:"Read all 4 questions first (2 min), then lock your solving order"},
+   {id:"oa2", t:"Bank the easy + your surest medium fully before touching the hard one"},
+   {id:"oa3", t:"Always submit something — no negative marking, partial test cases count"},
+   {id:"oa4", t:"Guard edge cases", s:"empty / single element / overflow → use long long"},
+   {id:"oa5", t:"Code in C++ with STL (your templates are already there)"},
+ ]},
+ {h:"Technical interview — beyond DSA", items:[
+   {id:"t1", t:"OOP", s:"4 pillars, overloading vs overriding, virtual, abstract vs interface"},
+   {id:"t2", t:"DBMS", s:"normalization, joins, indexing, ACID, transactions"},
+   {id:"t3", t:"SQL — practice on LeetCode/HackerRank", s:"joins, group by / having, subqueries, window functions"},
+   {id:"t4", t:"Write merge sort + quick sort from scratch", s:"and state both complexities — asked repeatedly"},
+   {id:"t5", t:"OS basics (light)", s:"process vs thread, deadlock, paging"},
+   {id:"t6", t:"Linked-list 'delete a node given only its address'"},
+   {id:"t7", t:"Graph & tree traversals + real-life examples"},
+ ]},
+ {h:"HR + behavioral + logistics", items:[
+   {id:"h1", t:"Polished 2-minute self-introduction"},
+   {id:"h2", t:"Re-read your resume — one line on 'why this tech stack' per project"},
+   {id:"h3", t:"5 classic puzzles", s:"e.g. measure 7L with 4L + 5L jars"},
+   {id:"h4", t:"'Why BNY?' + 3 real facts about BNY + a feature not in their presentation"},
+   {id:"h5", t:"2 questions to ask the interviewer"},
+   {id:"h6", t:"Confirm exact drive date / format with your placement cell"},
+   {id:"h7", t:"Check eligibility (CGPA ~7.0–7.5, no active backlogs on most drives)"},
+ ]},
+];
+
+/* ============================== STATE / STORAGE ============================== */
+const allDays = WEEKS.flatMap(w=>w.days);
+
+function freshState(){
+  const s = { v:1, settings:{ bnyDate:"2026-08-04" }, days:{}, topics:{}, bny:{ checks:{}, mocks:[] }, activity:{} };
+  allDays.forEach(d=> s.days[d.id]={ done:false, note:"", probs:{} });
+  TOPICS.forEach(t=> s.topics[t.id]={ status:t.done?"done":"todo", conf:t.done?"solid":"unset", note:"", code:"", lastRevised:null });
+  return s;
+}
+let STATE = freshState();
+
+function deepMerge(base, over){
+  if(!over || typeof over!=="object") return base;
+  for(const k in over){
+    if(over[k] && typeof over[k]==="object" && !Array.isArray(over[k]) && base[k] && typeof base[k]==="object"){
+      deepMerge(base[k], over[k]);
+    } else { base[k]=over[k]; }
+  }
+  return base;
+}
+
+/* ---- server-backed persistence (accounts + SQLite via /api) ---- */
+let CURRENT_USER = null;
+const jsonReq = (method, body) => ({ method, headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+const API = {
+  me:       ()    => fetch("/api/me"),
+  login:    (u,p) => fetch("/api/login",    jsonReq("POST", {username:u, password:p})),
+  register: (u,p) => fetch("/api/register", jsonReq("POST", {username:u, password:p})),
+  resetPassword: (u,p) => fetch("/api/reset-password", jsonReq("POST", {username:u, newPassword:p})),
+  logout:   ()    => fetch("/api/logout",   {method:"POST"}),
+  getState: ()    => fetch("/api/state"),
+  putState: (st)  => fetch("/api/state",    jsonReq("PUT", {state:st})),
+};
+
+async function loadState(){
+  try{
+    const r = await API.getState();
+    if(r.ok){
+      const j = await r.json();
+      STATE = j.state ? deepMerge(freshState(), j.state) : freshState();
+      return;
+    }
+  }catch(e){}
+  STATE = freshState();
+}
+
+function todayDate(){ return new Date().toLocaleDateString("en-CA"); } // local YYYY-MM-DD
+function markActivityToday(){ if(STATE && STATE.activity) STATE.activity[todayDate()] = true; }
+
+let saveTimer=null, saveInFlight=false, saveQueued=false;
+function scheduleSave(){
+  markActivityToday();
+  if(CURRENT_USER) renderStreak();
+  markDirty();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(doSave, 450);
+}
+async function doSave(){
+  if(!CURRENT_USER) return;          // never POST before login
+  if(saveInFlight){ saveQueued=true; return; }
+  saveInFlight=true;
+  try{
+    const r = await API.putState(STATE);
+    if(r.ok) flashSaved(); else flashError();
+  }catch(e){ flashError(); }
+  finally{
+    saveInFlight=false;
+    if(saveQueued){ saveQueued=false; doSave(); }   // coalesce queued saves
+  }
+}
+function markDirty(){
+  const el=document.getElementById("saveInd"); if(!el) return;
+  clearTimeout(el._t); el.classList.remove("on","err"); el.textContent="saving…";
+}
+function flashSaved(){
+  const el=document.getElementById("saveInd"); if(!el) return;
+  el.textContent="saved ✓"; el.classList.add("on"); el.classList.remove("err");
+  clearTimeout(el._t); el._t=setTimeout(()=>{ el.classList.remove("on"); el.textContent="saved"; },1400);
+}
+function flashError(){
+  const el=document.getElementById("saveInd"); if(!el) return;
+  el.textContent="offline — not saved"; el.classList.add("err"); el.classList.remove("on");
+}
+
+/* ============================== HELPERS ============================== */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function codeHTML(code){
+  // §...§ marks comments → styled, plus escape
+  return esc(code).replace(/§([^§]*)§/g, '<span class="cm">$1</span>');
+}
+const PR_LABEL = { vh:"OA: very high", hi:"OA: high", med:"OA: medium", low:"OA: low / interview", done:"completed" };
+const PR_CLASS = { vh:"vh", hi:"hi", med:"med", low:"low", done:"done" };
+const TYPE_LABEL = { study:"", buffer:"buffer", revision:"revision", mock:"mock OA", bny:"BNY prep" };
+
+function topicProgress(t){
+  // crude: confidence drives a % for the ring-less display
+  const c = STATE.topics[t.id].conf;
+  return c==="solid"?100 : c==="ok"?66 : c==="shaky"?33 : 0;
+}
+function daysAgo(iso){
+  if(!iso) return null;
+  const d=Math.floor((Date.now()-new Date(iso).getTime())/86400000);
+  return d;
+}
+
+/* ============================== RENDER: GRID + STATS ============================== */
+function todayKey(){
+  const n=new Date(); const mon=n.toLocaleString('en-US',{month:'short'}); 
+  return `${n.toLocaleString('en-US',{weekday:'short'})} ${mon} ${n.getDate()}`;
+}
+function renderGrid(){
+  const host=document.getElementById("gridHost"); host.innerHTML="";
+  const tk=todayKey();
+  WEEKS.forEach(w=>{
+    const row=document.createElement("div"); row.className="weekrow";
+    const lab=document.createElement("div"); lab.className="wk-lab"; lab.textContent="W"+w.n; row.appendChild(lab);
+    w.days.forEach(d=>{
+      const c=document.createElement("div");
+      const done=STATE.days[d.id].done;
+      c.className="cell "+d.type+(done?" done":"")+(d.date===tk?" today":"");
+      c.title=`${d.date} · ${d.t}`;
+      c.innerHTML=`<div class="top"></div>${d.dom}`;
+      c.onclick=()=>{ switchTab("sprint"); openAcc("acc-"+d.id); };
+      row.appendChild(c);
+    });
+    host.appendChild(row);
+  });
+}
+function renderStats(){
+  const dDone=allDays.filter(d=>STATE.days[d.id].done).length;
+  const dTot=allDays.length;
+  const pct=Math.round(dDone/dTot*100);
+  const tSolid=TOPICS.filter(t=>STATE.topics[t.id].conf==="solid").length;
+  const tDone=TOPICS.filter(t=>STATE.topics[t.id].status==="done").length;
+  const probs=allDays.reduce((a,d)=>a+Object.values(STATE.days[d.id].probs).filter(Boolean).length,0);
+  const revised=TOPICS.filter(t=>STATE.topics[t.id].lastRevised).length;
+
+  document.getElementById("ring").style.setProperty("--p",pct);
+  document.getElementById("ringPct").textContent=pct+"%";
+  document.getElementById("ringDays").textContent=`${dDone} / ${dTot} days`;
+  document.getElementById("ringTopics").textContent=`${tSolid} / ${TOPICS.length} topics solid`;
+  document.getElementById("stTopics").textContent=tDone;
+  document.getElementById("stDays").textContent=dDone;
+  document.getElementById("stProbs").textContent=probs;
+  document.getElementById("stRev").textContent=revised;
+
+  document.getElementById("tcTopics").textContent=`${tDone}/${TOPICS.length}`;
+  const due=TOPICS.filter(t=>{ const a=daysAgo(STATE.topics[t.id].lastRevised); return a===null || a>=5; }).length;
+  document.getElementById("tcRevise").textContent=due?`${due} due`:"";
+
+  // countdown
+  const target=new Date(STATE.settings.bnyDate+"T00:00:00");
+  const diff=Math.ceil((target.getTime()-Date.now())/86400000);
+  document.getElementById("cdNum").textContent= isNaN(diff)?"–": diff;
+  document.getElementById("bnyDate").value=STATE.settings.bnyDate;
+
+  renderStreak();
+}
+function renderStreak(){
+  const streak=computeStreak();
+  const sNum=document.getElementById("streakNum"); if(sNum) sNum.textContent=streak;
+  const sWrap=document.getElementById("streak"); if(sWrap) sWrap.classList.toggle("cold", streak===0);
+}
+function computeStreak(){
+  const act=STATE.activity||{};
+  const d=new Date();
+  if(!act[todayDate()]) d.setDate(d.getDate()-1);   // today not yet active → count through yesterday
+  let streak=0;
+  while(act[d.toLocaleDateString("en-CA")]){ streak++; d.setDate(d.getDate()-1); }
+  return streak;
+}
+
+/* ============================== RENDER: SPRINT ============================== */
+function patHTML(t){
+  return t.pats.map(p=>{
+    const code = (STATE.topics[t.id].code && false) ? "" : p.code; // per-pattern static code only for done topics
+    let body = `<div class="pbody">`;
+    body += `<div class="trig"><b>Trigger</b> · <span class="q">${esc(p.trig)}</span></div>`;
+    if(p.tell) body += `<div class="tell"><b>Tell</b> · ${esc(p.tell)}</div>`;
+    if(p.code){ body += `<pre class="code">${codeHTML(p.code)}</pre>`; }
+    body += `</div>`;
+    return `<details class="pat"><summary><span class="pn">P${p.n}</span><span class="pname">${esc(p.name)}</span></summary>${body}</details>`;
+  }).join("");
+}
+function treeHTML(t){
+  return `<div class="dtree"><h4>Decision tree — run this first</h4><ul>`+
+    t.tree.map(([sig,to])=>`<li><span class="sig">${esc(sig)}</span> <span class="arr">→</span> <span class="to">${esc(to)}</span></li>`).join("")+
+    `</ul></div>`;
+}
+
+function renderSprint(){
+  const host=document.getElementById("view-sprint"); host.innerHTML="";
+  WEEKS.forEach(w=>{
+    const gt=document.createElement("div"); gt.className="grp-title";
+    gt.innerHTML=`Week ${w.n} — ${esc(w.title)} <span class="rng">${esc(w.range)}</span><span class="bar"></span>`;
+    host.appendChild(gt);
+    w.days.forEach(d=>{
+      const st=STATE.days[d.id];
+      const acc=document.createElement("div"); acc.className="acc"; acc.id="acc-"+d.id;
+      const typeBadge = TYPE_LABEL[d.type] ? `<span class="badge ${d.type==='revision'?'rev':d.type==='buffer'?'dim':'hi'}">${TYPE_LABEL[d.type]}</span>` : "";
+      acc.innerHTML=`
+        <div class="acc-head">
+          <div class="chk ${st.done?'on':''}" data-day="${d.id}"></div>
+          <div class="meta">
+            <div class="ttl">${esc(d.t)} ${typeBadge} <span class="dt">${esc(d.date)}</span></div>
+            <div class="sum">${esc(d.p.join(" · "))}</div>
+          </div>
+          <span class="caret">▶</span>
+        </div>
+        <div class="acc-body">
+          <div class="lbl">Problems</div>
+          <ul class="plist">${d.p.map((p,i)=>`<li class="pitem ${st.probs[i]?'on':''}" data-day="${d.id}" data-i="${i}"><span class="pbox ${st.probs[i]?'on':''}"></span><span class="ptxt">${esc(p)}</span></li>`).join("")}</ul>
+          <div class="lbl">How I did it / notes</div>
+          <textarea class="note" data-daynote="${d.id}" placeholder="approach, gotchas, links, what to revisit…">${esc(st.note)}</textarea>
+        </div>`;
+      host.appendChild(acc);
+    });
+  });
+  bindSprint();
+}
+function bindSprint(){
+  document.querySelectorAll(".acc-head").forEach(h=>{
+    h.addEventListener("click",e=>{
+      if(e.target.closest(".chk")) return;
+      h.parentElement.classList.toggle("open");
+    });
+  });
+  document.querySelectorAll(".chk[data-day]").forEach(c=>{
+    c.addEventListener("click",e=>{
+      e.stopPropagation();
+      const id=c.dataset.day; STATE.days[id].done=!STATE.days[id].done;
+      c.classList.toggle("on", STATE.days[id].done);
+      renderGrid(); renderStats(); scheduleSave();
+    });
+  });
+  document.querySelectorAll(".pitem").forEach(it=>{
+    it.addEventListener("click",()=>{
+      const id=it.dataset.day, i=it.dataset.i;
+      STATE.days[id].probs[i]=!STATE.days[id].probs[i];
+      it.classList.toggle("on", STATE.days[id].probs[i]);
+      it.querySelector(".pbox").classList.toggle("on", STATE.days[id].probs[i]);
+      renderStats(); scheduleSave();
+    });
+  });
+  document.querySelectorAll("[data-daynote]").forEach(t=>{
+    t.addEventListener("input",()=>{ STATE.days[t.dataset.daynote].note=t.value; scheduleSave(); });
+  });
+}
+
+/* ============================== RENDER: TOPICS ============================== */
+function renderTopics(){
+  const host=document.getElementById("view-topics"); host.innerHTML="";
+  const intro=document.createElement("div"); intro.className="rev-intro";
+  intro.innerHTML=`Set <b>status</b> and <b>confidence</b> as you go. Each topic's <b>decision tree</b> + <b>pattern triggers</b> are loaded now — code templates are filled for your two completed topics; for the rest, finish the topic, ask Claude for the C++ card, and paste it into the slot.`;
+  host.appendChild(intro);
+
+  TOPICS.forEach(t=>{
+    const st=STATE.topics[t.id];
+    const acc=document.createElement("div"); acc.className="acc"; acc.id="tacc-"+t.id;
+    const daysTag = t.done ? `<span class="badge done">done</span>` : `<span class="badge dim">${t.days}d</span>`;
+    acc.innerHTML=`
+      <div class="acc-head">
+        <div class="meta">
+          <div class="ttl">${esc(t.name)} <span class="badge ${PR_CLASS[t.pr]}">${PR_LABEL[t.pr]}</span> ${daysTag}</div>
+          <div class="sum">${t.tree.length} routes · ${t.pats.length} patterns${st.conf!=="unset"?` · <span style="color:var(--${st.conf==='solid'?'done':st.conf==='ok'?'gold':'shaky'})">${st.conf}</span>`:""}</div>
+        </div>
+        <span class="caret">▶</span>
+      </div>
+      <div class="acc-body">
+        <div class="ctrls">
+          <div class="ctrl"><span>Status</span>
+            <div class="seg status" data-topic="${t.id}" data-kind="status">
+              <button data-v="todo" class="${st.status==='todo'?'sel':''}">To do</button>
+              <button data-v="learning" class="${st.status==='learning'?'sel':''}">Learning</button>
+              <button data-v="done" class="${st.status==='done'?'sel':''}">Done</button>
+            </div>
+          </div>
+          <div class="ctrl"><span>Confidence</span>
+            <div class="seg conf" data-topic="${t.id}" data-kind="conf">
+              <button data-v="shaky" class="${st.conf==='shaky'?'sel':''}">Shaky</button>
+              <button data-v="ok" class="${st.conf==='ok'?'sel':''}">OK</button>
+              <button data-v="solid" class="${st.conf==='solid'?'sel':''}">Solid</button>
+            </div>
+          </div>
+        </div>
+        ${treeHTML(t)}
+        <div class="lbl">Patterns — trigger · tell · template</div>
+        ${patHTML(t)}
+        ${ t.done ? "" : `
+        <div class="lbl">Your C++ card for this topic</div>
+        <div class="codeslot">
+          ${st.code ? "" : `<div class="slot-empty">Empty — finish <b>${esc(t.name)}</b>, then ask Claude: <i>"generate the ${esc(t.name)} cheat-sheet card"</i> and paste the C++ here. It saves automatically.</div>`}
+          <textarea class="codearea" data-topiccode="${t.id}" placeholder="// paste your Pattern → Trigger → Template C++ card here">${esc(st.code)}</textarea>
+        </div>`}
+        <div class="lbl">Notes — how I did it, weak spots, links</div>
+        <textarea class="note" data-topicnote="${t.id}" placeholder="what clicked, what to drill, problem links…">${esc(st.note)}</textarea>
+      </div>`;
+    host.appendChild(acc);
+  });
+  bindTopics();
+}
+function bindTopics(){
+  document.querySelectorAll("#view-topics .acc-head").forEach(h=>{
+    h.addEventListener("click",e=>{ if(e.target.closest(".seg")) return; h.parentElement.classList.toggle("open"); });
+  });
+  document.querySelectorAll(".seg button").forEach(b=>{
+    b.addEventListener("click",e=>{
+      e.stopPropagation();
+      const seg=b.parentElement, id=seg.dataset.topic, kind=seg.dataset.kind, v=b.dataset.v;
+      STATE.topics[id][kind]=v;
+      seg.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
+      renderStats(); scheduleSave();
+      // refresh the small summary line
+      const acc=document.getElementById("tacc-"+id); if(acc){ const open=acc.classList.contains("open"); }
+    });
+  });
+  document.querySelectorAll("[data-topicnote]").forEach(t=>{
+    t.addEventListener("input",()=>{ STATE.topics[t.dataset.topicnote].note=t.value; scheduleSave(); });
+  });
+  document.querySelectorAll("[data-topiccode]").forEach(t=>{
+    t.addEventListener("input",()=>{
+      const id=t.dataset.topiccode; STATE.topics[id].code=t.value; scheduleSave();
+      const slot=t.closest(".codeslot"); const empt=slot && slot.querySelector(".slot-empty");
+      if(empt) empt.style.display = t.value.trim()? "none":"block";
+    });
+  });
+}
+
+/* ============================== RENDER: REVISE ============================== */
+const CONF_RANK={ shaky:0, unset:1, ok:2, solid:3 };
+function renderRevise(){
+  const host=document.getElementById("view-revise"); host.innerHTML="";
+  const intro=document.createElement("div"); intro.className="rev-intro";
+  intro.innerHTML=`Topics sorted by what needs you most — <span style="color:var(--shaky)">shaky</span> and overdue float up. Read the triggers, try to write the template from memory, then <b>Reveal</b> to check. Hit <b>Mark revised today</b> to push it down the queue.`;
+  host.appendChild(intro);
+
+  const sorted=[...TOPICS].sort((a,a2)=>{
+    const ra=CONF_RANK[STATE.topics[a.id].conf]??1, rb=CONF_RANK[STATE.topics[a2.id].conf]??1;
+    if(ra!==rb) return ra-rb;
+    const da=daysAgo(STATE.topics[a.id].lastRevised), db=daysAgo(STATE.topics[a2.id].lastRevised);
+    return (db===null?9999:db) - (da===null?9999:da);
+  });
+
+  sorted.forEach(t=>{
+    const st=STATE.topics[t.id];
+    const ago=daysAgo(st.lastRevised);
+    const due = ago===null || ago>=5;
+    const card=document.createElement("div"); card.className="flip"; card.id="flip-"+t.id;
+    const confDot = st.conf!=="unset" ? `<span class="badge ${st.conf==='solid'?'done':st.conf==='ok'?'med':'dim'}" style="color:var(--${st.conf==='solid'?'done':st.conf==='ok'?'gold':'shaky'})">${st.conf}</span>`:`<span class="badge dim">unrated</span>`;
+    card.innerHTML=`
+      <div class="flip-head">
+        <span class="fn">${esc(t.name)}</span>
+        ${confDot}
+        ${due?`<span class="due">due</span>`:`<span class="ago">revised ${ago}d ago</span>`}
+        <button class="btn" data-reveal="${t.id}">Reveal</button>
+        <button class="btn gold" data-revised="${t.id}">Mark revised today</button>
+      </div>
+      <div class="flip-body">
+        ${treeHTML(t)}
+        <div class="reveal" hidden id="reveal-${t.id}">
+          ${patHTML(t)}
+          ${st.code?`<div class="lbl">Your card</div><pre class="code">${codeHTML(st.code)}</pre>`:""}
+        </div>
+      </div>`;
+    host.appendChild(card);
+  });
+
+  document.querySelectorAll("[data-reveal]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const r=document.getElementById("reveal-"+b.dataset.reveal);
+      r.hidden=!r.hidden; b.textContent=r.hidden?"Reveal":"Hide";
+    });
+  });
+  document.querySelectorAll("[data-revised]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      STATE.topics[b.dataset.revised].lastRevised=new Date().toISOString();
+      scheduleSave(); renderStats(); renderRevise();
+    });
+  });
+}
+
+/* ============================== RENDER: BNY ============================== */
+function renderBNY(){
+  const host=document.getElementById("view-bny"); host.innerHTML="";
+  host.innerHTML=`
+    <div class="bny-facts">
+      <div class="fact">
+        <h4>The online assessment</h4>
+        <p><span class="k">HackerRank · 4 questions</span> — 1 easy, 2 medium, 1 hard · ~2 hours · <span class="k">no negative marking</span>, partial test cases count.</p>
+      </div>
+      <div class="fact">
+        <h4>What it tests</h4>
+        <p>Recent India drives: <span class="k">graphs (incl. Dijkstra) & connected components, trees, arrays, binary search via upper/lower bound, stacks/queues, greedy, sets/hashing</span> — i.e. exactly the back half of your sheet. Graphs show up almost every time.</p>
+      </div>
+      <div class="fact">
+        <h4>The pipeline</h4>
+        <div class="pipe"><span>Apply</span><span class="a">→</span><span>OA (HackerRank)</span><span class="a">→</span><span>Tech round 1</span><span class="a">→</span><span>Tech + HR round 2</span></div>
+        <p style="margin-top:8px">All rounds eliminatory. Eligibility usually ~7.0–7.5 CGPA, no active backlogs.</p>
+      </div>
+      <div class="fact">
+        <h4>Interview signal</h4>
+        <p>Narrate <span class="k">approach → brute force → optimal → dry run</span>. They probe DS choice, graph/tree traversals, linked lists, and ask <span class="k">merge sort vs quick sort</span> repeatedly. Plus SQL, OOP, DBMS, and a deep dive on your projects.</p>
+      </div>
+    </div>`;
+
+  BNY_CHECKS.forEach(group=>{
+    const done=group.items.filter(it=>STATE.bny.checks[it.id]).length;
+    const card=document.createElement("div"); card.className="check-card";
+    card.innerHTML=`<h3>${esc(group.h)} <span class="c">${done}/${group.items.length}</span></h3>`+
+      group.items.map(it=>`
+        <div class="chkrow ${STATE.bny.checks[it.id]?'on':''}" data-bny="${it.id}">
+          <span class="pbox ${STATE.bny.checks[it.id]?'on':''}"></span>
+          <span class="ctx">${esc(it.t)}${it.s?`<small>${esc(it.s)}</small>`:""}</span>
+        </div>`).join("");
+    host.appendChild(card);
+  });
+
+  // mock log
+  const mock=document.createElement("div"); mock.className="check-card mocks";
+  mock.innerHTML=`<h3>Mock OA log <button class="btn" id="addMock" style="margin-left:auto">+ Add mock</button></h3>
+    <table class="mock-tbl"><thead><tr><th>Date</th><th>Score</th><th>Weak topic</th><th>Notes</th><th></th></tr></thead><tbody id="mockBody"></tbody></table>`;
+  host.appendChild(mock);
+  renderMocks();
+
+  document.querySelectorAll("[data-bny]").forEach(r=>{
+    r.addEventListener("click",()=>{
+      const id=r.dataset.bny; STATE.bny.checks[id]=!STATE.bny.checks[id];
+      r.classList.toggle("on",STATE.bny.checks[id]);
+      r.querySelector(".pbox").classList.toggle("on",STATE.bny.checks[id]);
+      // update count
+      renderBNY();
+      scheduleSave();
+    });
+  });
+  document.getElementById("addMock").addEventListener("click",()=>{
+    STATE.bny.mocks.push({date:"",score:"",weak:"",note:""}); scheduleSave(); renderMocks();
+  });
+}
+function renderMocks(){
+  const body=document.getElementById("mockBody"); if(!body) return; body.innerHTML="";
+  if(STATE.bny.mocks.length===0){
+    body.innerHTML=`<tr><td colspan="5" style="color:var(--faint); padding:12px 8px">No mocks logged yet. Add one after each timed HackerRank run.</td></tr>`; return;
+  }
+  STATE.bny.mocks.forEach((m,i)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td><input data-m="${i}" data-f="date" placeholder="Jul 31" value="${esc(m.date)}"></td>
+      <td><input data-m="${i}" data-f="score" placeholder="3 / 4" value="${esc(m.score)}"></td>
+      <td><input data-m="${i}" data-f="weak" placeholder="graphs" value="${esc(m.weak)}"></td>
+      <td><input data-m="${i}" data-f="note" placeholder="ran out of time on Q4" value="${esc(m.note)}"></td>
+      <td><button class="del" data-del="${i}">×</button></td>`;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input",()=>{ STATE.bny.mocks[inp.dataset.m][inp.dataset.f]=inp.value; scheduleSave(); });
+  });
+  body.querySelectorAll("[data-del]").forEach(b=>{
+    b.addEventListener("click",()=>{ STATE.bny.mocks.splice(+b.dataset.del,1); scheduleSave(); renderMocks(); });
+  });
+}
+
+/* ============================== TABS / NAV ============================== */
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("show"));
+  document.getElementById("view-"+name).classList.add("show");
+  if(name==="revise") renderRevise();
+}
+function openAcc(id){ const a=document.getElementById(id); if(a){ a.classList.add("open"); a.scrollIntoView({behavior:"smooth",block:"center"}); } }
+
+/* ============================== EXPORT / IMPORT / RESET ============================== */
+function exportState(){
+  const blob=new Blob([JSON.stringify(STATE,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="dsa-tracker-"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importState(file){
+  const fr=new FileReader();
+  fr.onload=()=>{ try{ const obj=JSON.parse(fr.result); STATE=deepMerge(freshState(),obj); renderAll(); doSave(); }catch(e){ alert("That file could not be read as a tracker backup."); } };
+  fr.readAsText(file);
+}
+
+/* ============================== INIT ============================== */
+function renderAll(){ renderGrid(); renderStats(); renderSprint(); renderTopics(); renderBNY(); }
+
+function setUserChip(user){
+  document.getElementById("userName").textContent=user.username;
+  document.getElementById("userAv").textContent=(user.username[0]||"?");
+  document.getElementById("userChip").hidden=false;
+}
+async function enterApp(user){
+  CURRENT_USER=user;
+  setUserChip(user);
+  document.body.classList.remove("show-auth");
+  document.body.classList.add("authed");
+  await loadState();
+  renderAll();
+}
+
+/* ---- auth screen ---- */
+let AUTH_MODE="login";   // "login" | "register" | "reset"
+function setAuthMode(mode){
+  AUTH_MODE=mode;
+  const isReset=mode==="reset", isReg=mode==="register", needsConfirm=isReg||isReset;
+  document.querySelectorAll(".auth-tab").forEach(t=>t.classList.toggle("active", t.dataset.auth===mode));
+  document.getElementById("authTabs").style.display = isReset ? "none" : "";
+  document.getElementById("authConfirmWrap").hidden = !needsConfirm;
+  document.getElementById("authPass2").required = needsConfirm;
+  document.getElementById("authPassLbl").textContent = isReset ? "New password" : "Password";
+  document.getElementById("forgotLink").hidden = (mode!=="login");
+  document.getElementById("backLink").hidden = !isReset;
+  const sub=document.getElementById("authSub"), submit=document.getElementById("authSubmit"),
+        hint=document.getElementById("authHint"), pass=document.getElementById("authPass");
+  if(isReset){
+    sub.textContent="Set a new password below. The tracker runs on your computer, so no email is needed.";
+    submit.textContent="Reset password";
+    hint.textContent="";
+    pass.autocomplete="new-password";
+  } else if(isReg){
+    sub.textContent="Create an account to start tracking your 40-day sprint.";
+    submit.textContent="Create account";
+    hint.textContent="Already have an account? Switch to Sign in above.";
+    pass.autocomplete="new-password";
+  } else {
+    sub.textContent="Sign in to pick up your prep where you left off.";
+    submit.textContent="Sign in";
+    hint.textContent="New here? Create an account — your data lives only on this computer.";
+    pass.autocomplete="current-password";
+  }
+  document.getElementById("authErr").textContent="";
+}
+function wireAuth(){
+  document.querySelectorAll(".auth-tab").forEach(t=>t.addEventListener("click",()=>setAuthMode(t.dataset.auth)));
+  document.getElementById("forgotLink").addEventListener("click",(e)=>{ e.preventDefault(); setAuthMode("reset"); document.getElementById("authUser").focus(); });
+  document.getElementById("backLink").addEventListener("click",(e)=>{ e.preventDefault(); setAuthMode("login"); });
+  // show / hide password
+  document.querySelectorAll(".pw-toggle").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const input=btn.closest(".pw-wrap").querySelector(".auth-input");
+      const reveal=input.type==="password";
+      input.type=reveal?"text":"password";
+      btn.classList.toggle("on", reveal);
+      btn.setAttribute("aria-pressed", reveal?"true":"false");
+      btn.setAttribute("aria-label", reveal?"Hide password":"Show password");
+      input.focus();
+    });
+  });
+  document.getElementById("authForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const u=document.getElementById("authUser").value.trim();
+    const p=document.getElementById("authPass").value;
+    const p2=document.getElementById("authPass2").value;
+    const err=document.getElementById("authErr"), submit=document.getElementById("authSubmit");
+    err.textContent="";
+    if((AUTH_MODE==="register"||AUTH_MODE==="reset") && p!==p2){ err.textContent="The two passwords don't match."; return; }
+    const old=submit.textContent; submit.disabled=true; submit.textContent="…";
+    try{
+      let r;
+      if(AUTH_MODE==="register")    r=await API.register(u,p);
+      else if(AUTH_MODE==="reset")  r=await API.resetPassword(u,p);
+      else                          r=await API.login(u,p);
+      const j = await r.json().catch(()=>({}));
+      if(r.ok){
+        document.getElementById("authPass").value="";
+        document.getElementById("authPass2").value="";
+        await enterApp(j.user);
+      } else { err.textContent=j.error || "Something went wrong."; }
+    }catch(ex){ err.textContent="Cannot reach the server — is it running?"; }
+    finally{ submit.disabled=false; submit.textContent=old; }
+  });
+}
+
+/* ---- app controls (wired once) ---- */
+function wireApp(){
+  document.querySelectorAll(".tab").forEach(t=> t.addEventListener("click",()=>switchTab(t.dataset.tab)) );
+  document.getElementById("bnyDate").addEventListener("change",e=>{ STATE.settings.bnyDate=e.target.value; renderStats(); scheduleSave(); });
+  document.getElementById("btnExport").addEventListener("click",exportState);
+  document.getElementById("btnImport").addEventListener("click",()=>document.getElementById("fileInput").click());
+  document.getElementById("fileInput").addEventListener("change",e=>{ if(e.target.files[0]) importState(e.target.files[0]); e.target.value=""; });
+  document.getElementById("btnReset").addEventListener("click",()=>{
+    if(confirm("Reset all progress, notes, and templates? This can't be undone (Export first if unsure).")){
+      STATE=freshState(); renderAll(); doSave();
+    }
+  });
+  document.getElementById("btnLogout").addEventListener("click", async ()=>{
+    try{ await API.logout(); }catch(e){}
+    location.reload();
+  });
+  // refresh countdown / streak daily-ish
+  setInterval(()=>{ if(CURRENT_USER) renderStats(); }, 60*1000);
+}
+
+(async function init(){
+  wireAuth();
+  wireApp();
+  let user=null;
+  try{ const r=await API.me(); if(r.ok){ user=(await r.json()).user; } }catch(e){}
+  if(user){ await enterApp(user); }
+  else { setAuthMode("login"); document.body.classList.add("show-auth"); document.getElementById("authUser").focus(); }
+})();
+</script>
+</body>
+</html>

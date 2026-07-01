@@ -1,0 +1,14 @@
+{
+  "name": "dsa-sprint-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DSA prep progress tracker with login + SQLite persistence. Zero npm dependencies — built on Node's standard library.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

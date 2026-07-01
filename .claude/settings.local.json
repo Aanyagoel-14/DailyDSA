@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -w ' <- %{http_code}\\\\n' -X POST __TRACKED_VAR__/api/login -H 'Content-Type: application/json' -d '{\"username\":\"aanya\",\"password\":\"WRONG\"}')",
+      "Bash(curl -s -w ' <- %{http_code}\\\\n' -X POST __TRACKED_VAR__/api/register -H 'Content-Type: application/json' -d '{\"username\":\"aanya\",\"password\":\"another\"}')",
+      "Bash(curl -s -w ' <- %{http_code}\\\\n' -X POST __TRACKED_VAR__/api/register -H 'Content-Type: application/json' -d '{\"username\":\"a\",\"password\":\"longenough\"}')",
+      "Bash(curl -s -w ' <- %{http_code}\\\\n' -X POST __TRACKED_VAR__/api/register -H 'Content-Type: application/json' -d '{\"username\":\"bob\",\"password\":\"123\"}')",
+      "Bash(curl -s -c /tmp/jar2.txt -w ' <- %{http_code}\\\\n' -X POST __TRACKED_VAR__/api/login -H 'Content-Type: application/json' -d '{\"username\":\"aanya\",\"password\":\"sprint2026\"}' -o /dev/null)",
+      "Bash(node -e ' *)",
+      "Bash(node --check /tmp/app.extracted.js)",
+      "Bash(pkill -f \"node server.js\")",
+      "Bash(node server.js)",
+      "Bash(curl -s -o /dev/null -w \" http://localhost:3000 -> %{http_code} \\(app is live\\)\\\\n\" http://localhost:3000/)"
+    ]
+  }
+}
